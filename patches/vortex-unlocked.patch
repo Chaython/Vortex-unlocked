@@ -3908,3 +3908,35 @@ index f1175572e09cc6d2f87fc0cf792ec31168d3b37b..9eb12c5891d69187429e3112fefd4979
  
    /** Pauses an active download and returns a checkpoint for later resumption. */
    pause(downloadId: string): Promise<WireDownloadCheckpoint>;
+diff --git a/src/renderer/src/extensions/health_check/utils/fileRequirements/fileRequirementActions.ts b/src/renderer/src/extensions/health_check/utils/fileRequirements/fileRequirementActions.ts
+--- a/src/renderer/src/extensions/health_check/utils/fileRequirements/fileRequirementActions.ts
++++ b/src/renderer/src/extensions/health_check/utils/fileRequirements/fileRequirementActions.ts
+@@ -2,7 +2,6 @@
+ 
+ import { knownGames } from "@/extensions/gamemode_management/selectors";
+ import renderModName from "@/extensions/mod_management/util/modName";
+-import { shouldShowPremiumAd } from "@/extensions/nexus_integration/selectors";
+ import { numericGameIdToDomainName } from "@/extensions/nexus_integration/util";
+ import { convertGameIdReverse } from "@/extensions/nexus_integration/util/convertGameId";
+ import { downloadAndInstallNexusFile } from "@/extensions/nexus_integration/util/download_and_install/downloadAndInstall";
+@@ -44,18 +43,12 @@
+ /**
+  * Download and install a missing / wrong-version file, then make it the active version,
+  * disabling `enabledFile` when the download replaces a wrong version of the same chain.
+- * Free users can't 1-click install, so open the file page instead (website download). The
+- * UI raises the premium upsell before getting here; this is the fallback if it doesn't.
++ * Vortex Unlocked: use the normal in-app download path for every account.
+  */
+ export async function downloadFileRequirement(
+   api: IExtensionApi,
+   candidate: IFileRequirementCandidate,
+   identity?: IssueAnalyticsIdentity,
+   enabledFile?: IInstalledFile,
+ ): Promise<boolean> {
+-  if (shouldShowPremiumAd(api.getState())) {
+-    openFilePage(api, candidate);
+-    return false;
+-  }
+-
+   const mod = decodeUID(candidate.modUID);
+   const file = decodeUID(candidate.fileUID);
