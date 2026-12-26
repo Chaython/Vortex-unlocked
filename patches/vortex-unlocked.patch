@@ -122,10 +122,10 @@ index 235594a4ba90bff3fe38e5f4a2bf2696523e653e..8be1c32500a690f840b6f8140f4ef076
  
    // NOTE(erri120): this is the minimal amount of bullshit required to get the piece of shit software called "electron-builder" to work with PNPM.
 diff --git a/src/main/src/Application.ts b/src/main/src/Application.ts
-index 64ca5390834caa2cb5bbe2b63c021521757dda3a..aa3e596a0e3064339116930b89af497d4df982bf 100644
+index 3f5347e1a786f874d23314854204ce05839296ec..9e61e8d3fa34e0c952036fb3b6d555756581bc05 100644
 --- a/src/main/src/Application.ts
 +++ b/src/main/src/Application.ts
-@@ -36,6 +36,7 @@ import { shutdownHashWorker } from "./hash/host";
+@@ -42,6 +42,7 @@ import { shutdownHashWorker } from "./hash/host";
  import { betterIpcMain } from "./ipc";
  import { log, setupLogging, changeLogPath } from "./logging";
  import MainWindow from "./MainWindow";
@@ -133,7 +133,7 @@ index 64ca5390834caa2cb5bbe2b63c021521757dda3a..aa3e596a0e3064339116930b89af497d
  import { ReloadBudget } from "./reloadBudget";
  import SplashScreen from "./SplashScreen";
  import DuckDBSingleton from "./store/DuckDBSingleton";
-@@ -54,6 +55,7 @@ import { isTelemetryEnabled, setTelemetryEnabled, setTelemetryInstanceId } from
+@@ -61,6 +62,7 @@ import { isTelemetryEnabled } from "./telemetry/state";
  import TrayIcon from "./TrayIcon";
  import { UnleashClient } from "./unleash/client";
  import { synchronizeFeatureFlags } from "./unleash/ipc";
@@ -141,7 +141,7 @@ index 64ca5390834caa2cb5bbe2b63c021521757dda3a..aa3e596a0e3064339116930b89af497d
  
  /** test if the running version is a major downgrade (downgrading by a major or minor version,
  / everything except a patch) compared to what was running last */
-@@ -139,6 +141,10 @@ class Application {
+@@ -146,6 +148,10 @@ class Application {
      // Set up main process extensions IPC handlers
      setupMainExtensions();
  
@@ -152,7 +152,7 @@ index 64ca5390834caa2cb5bbe2b63c021521757dda3a..aa3e596a0e3064339116930b89af497d
      ipcMain.on("show-window", () => this.showMainWindow(args?.startMinimized));
      app.commandLine.appendSwitch("js-flags", `--max-old-space-size=${args.maxMemory || 4096}`);
  
-@@ -625,13 +631,22 @@ class Application {
+@@ -632,13 +638,22 @@ class Application {
       *
       */
  
@@ -181,7 +181,7 @@ index 64ca5390834caa2cb5bbe2b63c021521757dda3a..aa3e596a0e3064339116930b89af497d
    }
  
    private async warnAdmin(): Promise<void> {
-@@ -920,6 +935,11 @@ class Application {
+@@ -927,6 +942,11 @@ class Application {
        return startupSettings;
      });
  
@@ -194,10 +194,10 @@ index 64ca5390834caa2cb5bbe2b63c021521757dda3a..aa3e596a0e3064339116930b89af497d
      this.mAppMetadata = {
        commandLine: this.mArgs as unknown as Record<string, unknown>,
 diff --git a/src/main/src/MainWindow.ts b/src/main/src/MainWindow.ts
-index 1de32ccd05484e3a264e113f06b2cc6b802f49e6..bb3ad00ae4648848e589246ac0acbde7bc09f96e 100644
+index fc41b8ee648df3cab8f6485a261cadc716a96dbf..286d0e92af4e44a410f9ea0328f4124191866ef9 100644
 --- a/src/main/src/MainWindow.ts
 +++ b/src/main/src/MainWindow.ts
-@@ -426,7 +426,7 @@ class MainWindow {
+@@ -431,7 +431,7 @@ class MainWindow {
        autoHideMenuBar: windowMetrics?.customTitlebar ?? true,
        frame: !(windowMetrics?.customTitlebar ?? true),
        show: false,
@@ -1170,7 +1170,7 @@ index 0000000000000000000000000000000000000000..32a5da28674a8bb91afd4d2255116705
 +  }
 +}
 diff --git a/src/main/src/telemetry/state.ts b/src/main/src/telemetry/state.ts
-index ef35b293357fc311eaf319aac490abd41958774f..42e5a6d535fcd16c638787d561fe248fbaafd998 100644
+index bc8e778c182aa357c4167cbfcab3fd98c76749fb..292b764a5ed9d2deec213a01b5ca2f8330a6bc02 100644
 --- a/src/main/src/telemetry/state.ts
 +++ b/src/main/src/telemetry/state.ts
 @@ -16,7 +16,10 @@ export const getProcessor = (): SpanProcessor | undefined => {
@@ -1582,10 +1582,10 @@ index 0000000000000000000000000000000000000000..4b68393a9a238c9e3a19fa9df3e0e5f2
 +  log("debug", "website session service initialised");
 +}
 diff --git a/src/preload/src/index.ts b/src/preload/src/index.ts
-index 7b21673f3f0f7733730da14281813fe0b0c0ea19..0b21f3e2cd2cfefdd94c424f3df7f3dd713e2ea1 100644
+index 2a5c63d939dfa964d1aeee21c7cc005425b63cd5..7f0096d873647d6601a348bd758aa5fa1062a21a 100644
 --- a/src/preload/src/index.ts
 +++ b/src/preload/src/index.ts
-@@ -53,6 +53,14 @@ try {
+@@ -56,6 +56,14 @@ try {
        showItemInFolder: (filePath) => betterIpcRenderer.send("shell:showItemInFolder", filePath),
      },
  
@@ -1600,7 +1600,7 @@ index 7b21673f3f0f7733730da14281813fe0b0c0ea19..0b21f3e2cd2cfefdd94c424f3df7f3dd
      persist: {
        sendDiff: (hive, operations) => betterIpcRenderer.send("persist:diff", hive, operations),
  
-@@ -241,8 +249,8 @@ try {
+@@ -233,8 +241,8 @@ try {
      },
  
      downloader: {
@@ -1612,20 +1612,12 @@ index 7b21673f3f0f7733730da14281813fe0b0c0ea19..0b21f3e2cd2cfefdd94c424f3df7f3dd
        resume: (checkpoint) => betterIpcRenderer.invoke("download:resume", checkpoint),
        cancel: (downloadId) => betterIpcRenderer.invoke("download:cancel", downloadId),
 diff --git a/src/renderer/src/IPCDownloadAdapter.ts b/src/renderer/src/IPCDownloadAdapter.ts
-index b74a8a52a5a5d0b7310657c830f2195de5f67346..fa4cd0bc097da67d6a289372d38ea2f8a576c63e 100644
+index 31b7a70e4222561f5238bbabda218228197bf7bc..d06284719d09a8df5c1180fb942ac45ad83368e3 100644
 --- a/src/renderer/src/IPCDownloadAdapter.ts
 +++ b/src/renderer/src/IPCDownloadAdapter.ts
-@@ -35,7 +35,6 @@ import {
-   initDownload,
-   pauseDownload,
-   removeDownload,
--  removeDownloadSilent,
-   setCompatibleGames,
-   setDownloadFilePath,
-   setDownloadHash,
-@@ -144,11 +143,19 @@ type ActiveDownload = {
-   callback?: (err: Error | null, id?: string) => void;
-   fileNameHint?: string;
+@@ -148,11 +148,19 @@ type ActiveDownload = {
+   // what to do when the final name is another record's archive; unset (resumes) keeps both
+   redownload?: RedownloadMode;
    allowInstall?: boolean;
 +  /** CDN host selected from the resolver's authorised URL set. */
 +  sourceHost?: string;
@@ -1643,7 +1635,7 @@ index b74a8a52a5a5d0b7310657c830f2195de5f67346..fa4cd0bc097da67d6a289372d38ea2f8
  export class IPCDownloadAdapter {
    readonly #api: IExtensionApi;
    readonly #handlers: Record<string, ProtocolHandler> = {};
-@@ -158,6 +165,8 @@ export class IPCDownloadAdapter {
+@@ -162,6 +170,8 @@ export class IPCDownloadAdapter {
    // into download.modInfo once the downloadId is known. The nxm resolver returns
    // nexus IDs (modId/fileId or collectionId/revisionId) here.
    readonly #resolvedMeta = new Map<number, unknown>();
@@ -1652,7 +1644,7 @@ index b74a8a52a5a5d0b7310657c830f2195de5f67346..fa4cd0bc097da67d6a289372d38ea2f8
    readonly #activeDownloads = new Map<string, ActiveDownload>();
    // Ids with a restore in flight. A restore un-pauses the record and clears its checkpoint before
    // awaiting the fresh start, so without this guard a second resume-download for the same id would
-@@ -168,6 +177,11 @@ export class IPCDownloadAdapter {
+@@ -172,6 +182,11 @@ export class IPCDownloadAdapter {
    #nextCollationId = 0;
    #currentMaxParallelDownloads: number | undefined;
    #currentMaxBandwidth: number | undefined;
@@ -1664,7 +1656,7 @@ index b74a8a52a5a5d0b7310657c830f2195de5f67346..fa4cd0bc097da67d6a289372d38ea2f8
  
    constructor(api: IExtensionApi) {
      this.#api = api;
-@@ -257,12 +271,128 @@ export class IPCDownloadAdapter {
+@@ -261,12 +276,128 @@ export class IPCDownloadAdapter {
      });
    }
  
@@ -1794,7 +1786,7 @@ index b74a8a52a5a5d0b7310657c830f2195de5f67346..fa4cd0bc097da67d6a289372d38ea2f8
  
      this.#api.store.subscribe(() => {
        const { maxParallelDownloads: concurrency, maxBandwidth: bandwidth } =
-@@ -273,7 +403,8 @@ export class IPCDownloadAdapter {
+@@ -277,7 +408,8 @@ export class IPCDownloadAdapter {
        ) {
          this.#currentMaxParallelDownloads = concurrency;
          this.#currentMaxBandwidth = bandwidth;
@@ -1804,7 +1796,7 @@ index b74a8a52a5a5d0b7310657c830f2195de5f67346..fa4cd0bc097da67d6a289372d38ea2f8
        }
      });
  
-@@ -297,33 +428,19 @@ export class IPCDownloadAdapter {
+@@ -301,16 +433,14 @@ export class IPCDownloadAdapter {
            this.#api.store.dispatch(setDownloadInterrupted(id, download.received));
          });
        } else {
@@ -1829,6 +1821,8 @@ index b74a8a52a5a5d0b7310657c830f2195de5f67346..fa4cd0bc097da67d6a289372d38ea2f8
          });
        }
      }
+@@ -363,18 +493,6 @@ export class IPCDownloadAdapter {
+     return undefined;
    }
  
 -  async #discardStaleDownload(downloadId: string, download: IDownload): Promise<void> {
@@ -1846,7 +1840,7 @@ index b74a8a52a5a5d0b7310657c830f2195de5f67346..fa4cd0bc097da67d6a289372d38ea2f8
    #emitAnalytics(
      downloadId: string,
      eventType: "started" | "completed" | "failed" | "canceled",
-@@ -605,14 +722,23 @@ export class IPCDownloadAdapter {
+@@ -688,15 +806,24 @@ export class IPCDownloadAdapter {
          collationId,
        });
  
@@ -1866,12 +1860,13 @@ index b74a8a52a5a5d0b7310657c830f2195de5f67346..fa4cd0bc097da67d6a289372d38ea2f8
        this.#activeDownloads.set(downloadId, {
          callback,
          fileNameHint: fileName,
+         redownload: effectiveRedownload,
          allowInstall,
 +        sourceHost,
          lastBytesReceived: 0,
          lastProgressDispatch: 0,
          startedEventEmitted: false,
-@@ -650,6 +776,7 @@ export class IPCDownloadAdapter {
+@@ -734,6 +861,7 @@ export class IPCDownloadAdapter {
        }
      } catch (err) {
        this.#resolvedMeta.delete(collationId);
@@ -1879,7 +1874,7 @@ index b74a8a52a5a5d0b7310657c830f2195de5f67346..fa4cd0bc097da67d6a289372d38ea2f8
        callback?.(unknownToError(err));
      }
    }
-@@ -876,10 +1003,14 @@ export class IPCDownloadAdapter {
+@@ -965,10 +1093,14 @@ export class IPCDownloadAdapter {
        await rm(dest, { force: true });
        this.#api.store.dispatch(clearDownloadCheckpoint(downloadId));
  
@@ -1895,7 +1890,7 @@ index b74a8a52a5a5d0b7310657c830f2195de5f67346..fa4cd0bc097da67d6a289372d38ea2f8
        } catch (err) {
          // The partial and checkpoint are already gone, so mark the record failed rather than
          // leaving it stuck in an active state the poll loop never tracks.
-@@ -888,6 +1019,7 @@ export class IPCDownloadAdapter {
+@@ -977,6 +1109,7 @@ export class IPCDownloadAdapter {
        } finally {
          this.#pending.delete(collationId);
          this.#resolvedMeta.delete(collationId);
@@ -1903,7 +1898,7 @@ index b74a8a52a5a5d0b7310657c830f2195de5f67346..fa4cd0bc097da67d6a289372d38ea2f8
        }
  
        // Register the poll entry after start resolves (as #handleStartDownload does) so the poll
-@@ -897,6 +1029,7 @@ export class IPCDownloadAdapter {
+@@ -986,6 +1119,7 @@ export class IPCDownloadAdapter {
        this.#activeDownloads.set(downloadId, {
          callback,
          allowInstall,
@@ -1911,7 +1906,7 @@ index b74a8a52a5a5d0b7310657c830f2195de5f67346..fa4cd0bc097da67d6a289372d38ea2f8
          lastBytesReceived: 0,
          lastProgressDispatch: 0,
          startedEventEmitted: false,
-@@ -980,6 +1113,7 @@ export class IPCDownloadAdapter {
+@@ -1069,6 +1203,7 @@ export class IPCDownloadAdapter {
        this.#api.store.dispatch(clearDownloadCheckpoint(downloadId));
  
        if (state.status === "completed") {
@@ -1919,7 +1914,7 @@ index b74a8a52a5a5d0b7310657c830f2195de5f67346..fa4cd0bc097da67d6a289372d38ea2f8
          this.#emitAnalytics(downloadId, "completed");
          this.#completeDownload(downloadId, state, activeDownload).catch((err) => {
            log("error", "failed to finalize download", { downloadId, err });
-@@ -990,6 +1124,8 @@ export class IPCDownloadAdapter {
+@@ -1079,6 +1214,8 @@ export class IPCDownloadAdapter {
          this.#api.store.dispatch(removeDownload(downloadId));
          activeDownload.callback?.(new UserCanceled(), downloadId);
        } else {
@@ -1928,7 +1923,7 @@ index b74a8a52a5a5d0b7310657c830f2195de5f67346..fa4cd0bc097da67d6a289372d38ea2f8
          this.#emitAnalytics(downloadId, "failed", err ?? undefined);
          // Mark record as failed so the UI can show an error state.
          this.#api.store.dispatch(finishDownload(downloadId, "failed", err));
-@@ -1019,6 +1155,7 @@ export class IPCDownloadAdapter {
+@@ -1108,6 +1245,7 @@ export class IPCDownloadAdapter {
            // Update speed display and speedHistory for the download graph.
            // Aggregated over 1s to avoid thrashing Redux with every poll tick.
            this.#api.store.dispatch(setDownloadSpeed(Math.round(speed)));
@@ -1936,21 +1931,20 @@ index b74a8a52a5a5d0b7310657c830f2195de5f67346..fa4cd0bc097da67d6a289372d38ea2f8
          }
        }
      }
-@@ -1053,12 +1190,29 @@ export class IPCDownloadAdapter {
+@@ -1143,11 +1281,22 @@ export class IPCDownloadAdapter {
          this.#resolvedMeta.set(collationId, resolved.meta);
        }
  
--      log("debug", "download resolved", { resolvedUrl: resolved.urls[0] });
--      return { probeEndpoint: { url: resolved.urls[0] } };
 +      const selectedUrl = this.#pickResolvedUrl(collationId, resolved.urls);
 +      const chunkUrls = [
 +        selectedUrl,
 +        ...resolved.urls.filter((candidate) => candidate !== selectedUrl),
 +      ];
-+      log("debug", "download resolved", {
-+        resolvedUrl: selectedUrl,
-+        candidates: resolved.urls.length,
-+      });
+       log("debug", "download resolved", {
+         resolvedUrl: redactUrlForLog(resolved.urls[0]),
+         urls: resolved.urls.length,
+       });
+-      return { probeEndpoint: { url: resolved.urls[0] } };
 +      return {
 +        probeEndpoint: { url: selectedUrl },
 +        // These are all URLs Nexus authorised for this exact file. Main rotates
@@ -1961,7 +1955,10 @@ index b74a8a52a5a5d0b7310657c830f2195de5f67346..fa4cd0bc097da67d6a289372d38ea2f8
      }
  
      if (scheme === "http" || scheme === "https") {
-       log("debug", "resolving download directly", { encodedUrl });
+@@ -1155,6 +1304,9 @@ export class IPCDownloadAdapter {
+         url: redactUrlForLog(encodedUrl.url),
+         referer: redactUrlForLog(encodedUrl.referer),
+       });
 +      if (encodedUrl.url.host !== "") {
 +        this.#resolvedSourceHosts.set(collationId, encodedUrl.url.host);
 +      }
@@ -1969,7 +1966,7 @@ index b74a8a52a5a5d0b7310657c830f2195de5f67346..fa4cd0bc097da67d6a289372d38ea2f8
      }
  
 diff --git a/src/renderer/src/extensions/about_dialog/views/AboutPage.tsx b/src/renderer/src/extensions/about_dialog/views/AboutPage.tsx
-index 7645efcb4aa86a5377faea39e9a71638e629d0fe..96bd53d19cce24532ac5a1e10f5044eb5372083b 100644
+index 9a3608855db9eded9a7f31c64549ba0e972d42c8..f2a48a9f4c6aa0df8830c89ff7e15d0b9c64964c 100644
 --- a/src/renderer/src/extensions/about_dialog/views/AboutPage.tsx
 +++ b/src/renderer/src/extensions/about_dialog/views/AboutPage.tsx
 @@ -168,11 +168,17 @@ class AboutPage extends ComponentEx<IProps, IComponentState> {
@@ -1984,7 +1981,7 @@ index 7645efcb4aa86a5377faea39e9a71638e629d0fe..96bd53d19cce24532ac5a1e10f5044eb
                  </h2>
 +                <p>
 +                  Unlocked by{" "}
-+                  <a onClick={() => opn("https://github.com/Chaython").catch(() => null)}>
++                  <a onClick={() => window.api.shell.openUrl("https://github.com/Chaython")}>
 +                    https://github.com/Chaython
 +                  </a>
 +                </p>
@@ -1992,10 +1989,10 @@ index 7645efcb4aa86a5377faea39e9a71638e629d0fe..96bd53d19cce24532ac5a1e10f5044eb
                  <p>
                    {t("Released under")} <a onClick={this.showOwnLicense}>GPL-3</a> {t("License")}
 diff --git a/src/renderer/src/extensions/analytics/index.ts b/src/renderer/src/extensions/analytics/index.ts
-index 8b2b8e7c3964b433b2ef639b108d9341f81bd204..94409e7893440ed9674302afb7687c16c3ec89dd 100644
+index cfed41f058984a9b54a6c1d8419c778c80ea21b8..f792cadea273c4182c2694468223b74d6cc37a06 100644
 --- a/src/renderer/src/extensions/analytics/index.ts
 +++ b/src/renderer/src/extensions/analytics/index.ts
-@@ -24,12 +24,24 @@ import SettingsAnalytics from "./views/SettingsAnalytics";
+@@ -27,6 +27,9 @@ import SettingsAnalytics from "./views/SettingsAnalytics";
  
  let ignoreNextAnalyticsStateChange = false;
  
@@ -2005,7 +2002,8 @@ index 8b2b8e7c3964b433b2ef639b108d9341f81bd204..94409e7893440ed9674302afb7687c16
  function init(context: IExtensionContext): boolean {
    context.registerReducer(["settings", "analytics"], settingsReducer);
    context.registerReducer(["persistent", "analyticsTelemetry"], telemetryReducer);
-   context.registerSettings("Vortex", SettingsAnalytics, undefined, undefined, 110);
+@@ -41,6 +44,15 @@ function init(context: IExtensionContext): boolean {
+   );
  
    context.once(() => {
 +    // Vortex Unlocked: usage analytics / event reporting is disabled.
@@ -2017,14 +2015,14 @@ index 8b2b8e7c3964b433b2ef639b108d9341f81bd204..94409e7893440ed9674302afb7687c16
 +      return;
 +    }
 +
+     initGameFolderCheck(context.api);
+ 
      const enabled = () => context.api.store.getState().settings.analytics.enabled;
-     const getUserInfo = () => context.api.store.getState().persistent.nexus.userInfo;
-     // `?? true` because state persisted before the setting existed has no value for it.
 diff --git a/src/renderer/src/extensions/collections/index.ts b/src/renderer/src/extensions/collections/index.ts
-index 50e884d56b24a52910e1a3ecb30efc5197f9915a..85ae79b3e7f6a29f5e004529ef25e0ee9efbb27d 100644
+index c65dc1927c61d9b52638c22cea4761a77f25ca69..ded0db4630bb5595af7e1f9ef73de6ab414917db 100644
 --- a/src/renderer/src/extensions/collections/index.ts
 +++ b/src/renderer/src/extensions/collections/index.ts
-@@ -1685,26 +1685,10 @@ function once(api: IExtensionApi, collectionsCB: () => ICallbackMap) {
+@@ -1696,26 +1696,10 @@ function once(api: IExtensionApi, collectionsCB: () => ICallbackMap) {
    api.onStateChange(["persistent", "nexus", "userInfo"], (prev, cur) => {
      const gameMode = selectors.activeGameId(api.getState());
      updateOwnCollectionsCB(gameMode);
@@ -2054,10 +2052,10 @@ index 50e884d56b24a52910e1a3ecb30efc5197f9915a..85ae79b3e7f6a29f5e004529ef25e0ee
  }
  
 diff --git a/src/renderer/src/extensions/collections/util/InstallDriver.ts b/src/renderer/src/extensions/collections/util/InstallDriver.ts
-index 03f192f5d0d3453510b0038aad786a82f8ae9931..230ebf4b7b7267882175cc74d21054d9323f0444 100644
+index 2ad68bad87dd1965d59d380e340cc4a94b804b05..f9a50edf786f4304dc4bb808f88c18c44eec95a7 100644
 --- a/src/renderer/src/extensions/collections/util/InstallDriver.ts
 +++ b/src/renderer/src/extensions/collections/util/InstallDriver.ts
-@@ -542,6 +542,47 @@ class InstallDriver {
+@@ -568,6 +568,47 @@ class InstallDriver {
      this.triggerUpdate();
    }
  
@@ -2106,10 +2104,10 @@ index 03f192f5d0d3453510b0038aad786a82f8ae9931..230ebf4b7b7267882175cc74d21054d9
      if (this.mCollection === undefined || this.mProfile?.id === undefined) {
        return;
 diff --git a/src/renderer/src/extensions/collections/views/InstallDialog/InstallFinishedDialog.tsx b/src/renderer/src/extensions/collections/views/InstallDialog/InstallFinishedDialog.tsx
-index a1f2d41725a97dc1c7002750e53ebff9ccd002ec..52ed148e89bc121dbbf49de659bdd9b530a15c59 100644
+index e5da6b2e3dea5325dfe552449de200df9bfb42e1..476b60c2a3de3ddde94be360d96b65baab3b3117 100644
 --- a/src/renderer/src/extensions/collections/views/InstallDialog/InstallFinishedDialog.tsx
 +++ b/src/renderer/src/extensions/collections/views/InstallDialog/InstallFinishedDialog.tsx
-@@ -88,6 +88,13 @@ function InstallFinishedDialog(props: IInstallFinishedDialogProps) {
+@@ -90,6 +90,13 @@ function InstallFinishedDialog(props: IInstallFinishedDialogProps) {
    // Open the collection's Mods tab filtered to the failed members. Navigate, clear any existing
    // filter, then set the status column ("collection_status") filter to "Failed" (a multi-select
    // OptionsFilter, so the value is an array).
@@ -2123,7 +2121,7 @@ index a1f2d41725a97dc1c7002750e53ebff9ccd002ec..52ed148e89bc121dbbf49de659bdd9b5
    const viewFailed = React.useCallback(async () => {
      if (driver.collection !== undefined) {
        api.events.emit("view-collection", driver.collection.id, "mods");
-@@ -281,6 +288,10 @@ function InstallFinishedDialog(props: IInstallFinishedDialogProps) {
+@@ -295,6 +302,10 @@ function InstallFinishedDialog(props: IInstallFinishedDialogProps) {
  
        {hasFailures ? (
          <Modal.Footer>
@@ -2135,10 +2133,10 @@ index a1f2d41725a97dc1c7002750e53ebff9ccd002ec..52ed148e89bc121dbbf49de659bdd9b5
              {t("View failed mods")}
            </Button>
 diff --git a/src/renderer/src/extensions/collections/views/InstallDialog/InstallStartDialog.tsx b/src/renderer/src/extensions/collections/views/InstallDialog/InstallStartDialog.tsx
-index a6378b50ddd82cf1012bb94bb917aa5f48fa733b..05cec2aee8868a664a25fd99427387b9d35d139c 100644
+index d06971e48bc1ae80520636d380a48b77bf2ee859..c9920256b51d5a2f031534aae64223dc27bc457c 100644
 --- a/src/renderer/src/extensions/collections/views/InstallDialog/InstallStartDialog.tsx
 +++ b/src/renderer/src/extensions/collections/views/InstallDialog/InstallStartDialog.tsx
-@@ -14,7 +14,9 @@ import Modal from "../../../../controls/Modal";
+@@ -16,7 +16,9 @@ import Modal from "../../../../controls/Modal";
  import More from "../../../../controls/More";
  import Toggle from "../../../../controls/Toggle";
  import { getGame } from "../../../../extensions/gamemode_management/util/getGame";
@@ -2148,7 +2146,7 @@ index a6378b50ddd82cf1012bb94bb917aa5f48fa733b..05cec2aee8868a664a25fd99427387b9
  import renderModName from "../../../../extensions/mod_management/util/modName";
  import getTextProfileManagement from "../../../../extensions/profile_management/texts";
  import type { IProfile } from "../../../../extensions/profile_management/types/IProfile";
-@@ -38,7 +40,7 @@ interface IInstallDialogProps {
+@@ -40,7 +42,7 @@ interface IInstallDialogProps {
  interface IConnectedProps {
    allProfiles: { [profileId: string]: IProfile };
    mods: { [modId: string]: IMod };
@@ -2157,7 +2155,7 @@ index a6378b50ddd82cf1012bb94bb917aa5f48fa733b..05cec2aee8868a664a25fd99427387b9
    userInfo: { userId: number };
    nextProfileId: string;
    collectionsInstallWhileDownloading: boolean;
-@@ -225,6 +227,15 @@ class InstallDialog extends ComponentEx<IProps, IInstallDialogState> {
+@@ -227,6 +229,15 @@ class InstallDialog extends ComponentEx<IProps, IInstallDialogState> {
      const ownCollection: boolean =
        userInfo?.userId !== undefined && driver.collectionInfo?.user?.memberId === userInfo?.userId;
      const collectionName = renderModName(driver.collection);
@@ -2173,7 +2171,7 @@ index a6378b50ddd82cf1012bb94bb917aa5f48fa733b..05cec2aee8868a664a25fd99427387b9
      return (
        <Modal show={driver.collection !== undefined && driver.step === "query"} onHide={nop}>
          <Modal.Header>
-@@ -299,6 +310,25 @@ class InstallDialog extends ComponentEx<IProps, IInstallDialogState> {
+@@ -302,6 +313,25 @@ class InstallDialog extends ComponentEx<IProps, IInstallDialogState> {
              />
            )}
  
@@ -2199,7 +2197,7 @@ index a6378b50ddd82cf1012bb94bb917aa5f48fa733b..05cec2aee8868a664a25fd99427387b9
            <Toggle
              checked={this.props.collectionsInstallWhileDownloading}
              onToggle={this.props.onSetCollectionConcurrency}
-@@ -416,7 +446,6 @@ function mapStateToProps(state: IState, ownProps: IInstallDialogProps): IConnect
+@@ -419,7 +449,6 @@ function mapStateToProps(state: IState, ownProps: IInstallDialogProps): IConnect
    const { editCollectionId } = (state.session as any).collections;
    const gameMode = ownProps.driver?.profile?.gameId;
  
@@ -2207,7 +2205,7 @@ index a6378b50ddd82cf1012bb94bb917aa5f48fa733b..05cec2aee8868a664a25fd99427387b9
    const collectionsInstallWhileDownloading = getSafe(
      state,
      ["settings", "downloads", "collectionsInstallWhileDownloading"],
-@@ -426,7 +455,7 @@ function mapStateToProps(state: IState, ownProps: IInstallDialogProps): IConnect
+@@ -429,7 +458,7 @@ function mapStateToProps(state: IState, ownProps: IInstallDialogProps): IConnect
    return {
      allProfiles: state.persistent.profiles,
      mods: editCollectionId !== undefined ? state.persistent.mods[gameMode] : emptyObject,
@@ -2240,11 +2238,11 @@ index 56204b07446862529356cf644cc3d2ad720a6146..5f7786c15c2128c5e6e46d657766d906
  
    context.registerSettings("Interface", Settings, () => ({ dashlets }), undefined, 1000);
 diff --git a/src/renderer/src/extensions/download_management/reducers/settings.ts b/src/renderer/src/extensions/download_management/reducers/settings.ts
-index ce7faa56beca6370f97ee1289e761a2431db0c81..b07bfa377cf0575f4b80b03302af9fab6e48b439 100644
+index 0146cb181c24666bf6cb86f4648d06962a1c6441..500b4a6e7af4b142ceba4068b6a3985215e391bb 100644
 --- a/src/renderer/src/extensions/download_management/reducers/settings.ts
 +++ b/src/renderer/src/extensions/download_management/reducers/settings.ts
-@@ -24,7 +24,10 @@ export const settingsReducer: IReducerSpec<ISettingsDownloads> = {
-   defaults: {
+@@ -11,7 +11,10 @@ export const settingsReducer = actionsToReducerSpec<ISettingsDownloads, typeof a
+   {
      minChunkSize: 1024 * 1024,
      maxChunks: 10,
 -    maxParallelDownloads: 1,
@@ -2256,10 +2254,10 @@ index ce7faa56beca6370f97ee1289e761a2431db0c81..b07bfa377cf0575f4b80b03302af9fab
      path: path.join("{USERDATA}", "downloads"),
      showDropzone: true,
 diff --git a/src/renderer/src/extensions/download_management/views/Settings.tsx b/src/renderer/src/extensions/download_management/views/Settings.tsx
-index 34e57632be5c9879a2665a9aee803573c8047a4c..5617e2ed1a372182c2e1e05e47d40d6592706ac0 100644
+index 68891cfc92335f1d0a56303657d2032a3be3c2d0..f685cedeb4d33e874e207c9a445709a63e6d2a2e 100644
 --- a/src/renderer/src/extensions/download_management/views/Settings.tsx
 +++ b/src/renderer/src/extensions/download_management/views/Settings.tsx
-@@ -22,7 +22,6 @@ import { ComponentEx, connect, translate } from "../../../controls/ComponentEx";
+@@ -23,7 +23,6 @@ import { ComponentEx, connect, translate } from "../../../controls/ComponentEx";
  import FlexLayout from "../../../controls/FlexLayout";
  import FormInput from "../../../controls/FormInput";
  import Icon from "../../../controls/Icon";
@@ -2267,7 +2265,7 @@ index 34e57632be5c9879a2665a9aee803573c8047a4c..5617e2ed1a372182c2e1e05e47d40d65
  import More from "../../../controls/More";
  import Spinner from "../../../controls/Spinner";
  import Toggle from "../../../controls/Toggle";
-@@ -53,18 +52,8 @@ import opn from "../../../util/opn";
+@@ -53,18 +52,8 @@ import { showError } from "../../../util/message";
  import * as selectors from "../../../util/selectors";
  import { getSafe } from "../../../util/storeHelper";
  import { cleanFailedTransfer, testPathTransfer, transferPath } from "../../../util/transferPath";
@@ -2295,7 +2293,7 @@ index 34e57632be5c9879a2665a9aee803573c8047a4c..5617e2ed1a372182c2e1e05e47d40d65
    downloadPath: string;
    modsInstallPath: string;
    downloads: { [downloadId: string]: IDownload };
-@@ -143,7 +131,7 @@ class Settings extends ComponentEx<IProps, IComponentState> {
+@@ -141,7 +129,7 @@ class Settings extends ComponentEx<IProps, IComponentState> {
    }
  
    public render(): JSX.Element {
@@ -2304,7 +2302,7 @@ index 34e57632be5c9879a2665a9aee803573c8047a4c..5617e2ed1a372182c2e1e05e47d40d65
      const { downloadPath, progress, progressFile } = this.state;
  
      const pathPreview = getDownloadPath(downloadPath);
-@@ -151,7 +139,6 @@ class Settings extends ComponentEx<IProps, IComponentState> {
+@@ -149,7 +137,6 @@ class Settings extends ComponentEx<IProps, IComponentState> {
      const validationState = this.validateDownloadPath(pathPreview);
  
      const pathValid = validationState.state !== "error";
@@ -2312,7 +2310,7 @@ index 34e57632be5c9879a2665a9aee803573c8047a4c..5617e2ed1a372182c2e1e05e47d40d65
  
      const hasActivity =
        Object.keys(downloads).find((dlId) => downloads[dlId].state === "started") !== undefined;
-@@ -230,24 +217,7 @@ class Settings extends ComponentEx<IProps, IComponentState> {
+@@ -233,24 +220,7 @@ class Settings extends ComponentEx<IProps, IComponentState> {
                min={1}
                max={10}
                onChange={this.onChangeParallelDownloads}
@@ -2337,25 +2335,25 @@ index 34e57632be5c9879a2665a9aee803573c8047a4c..5617e2ed1a372182c2e1e05e47d40d65
            </div>
          </FormGroup>
          <FormGroup id="download-bandwidth-limit">
-@@ -399,15 +369,8 @@ class Settings extends ComponentEx<IProps, IComponentState> {
-     opn(url).catch((err) => undefined);
+@@ -404,15 +374,8 @@ class Settings extends ComponentEx<IProps, IComponentState> {
+     }
    };
  
 -  private goBuyPremium = () => {
--    opn(
+-    window.api.shell.openUrl(
 -      nexusModsURL(PREMIUM_PATH, {
 -        section: Section.Users,
 -        campaign: Campaign.BuyPremium,
 -        content: Content.SettingsDownloadAd,
 -      }),
--    ).catch(() => null);
+-    );
 -  };
 +  // Vortex Unlocked: goBuyPremium was removed along with the thread-count
 +  // premium gate - all download threads are available to every account.
  
    private setDownloadPath = (newPath: string) => {
      this.nextState.downloadPath = newPath;
-@@ -836,11 +799,9 @@ class Settings extends ComponentEx<IProps, IComponentState> {
+@@ -841,11 +804,9 @@ class Settings extends ComponentEx<IProps, IComponentState> {
  
  function mapStateToProps(state: IState): IConnectedProps {
    const modsInstallPath = selectors.installPath(state);
@@ -2370,7 +2368,7 @@ index 34e57632be5c9879a2665a9aee803573c8047a4c..5617e2ed1a372182c2e1e05e47d40d65
      downloads: state.persistent.downloads.files,
      modsInstallPath,
 diff --git a/src/renderer/src/extensions/health_check/hooks/useModRequirementActions.ts b/src/renderer/src/extensions/health_check/hooks/useModRequirementActions.ts
-index 31db6e26d2b3eceb89f21be8b22b56e2ed5fab49..8b577c393b943d9d9e5f51cd6b46c3c7d863144a 100644
+index ddfa8d7534efacd25bec5394c2f3b71ef14991f0..dcf97c92fd3d6811c1f7b8b6c4878a0c0d7ad3c2 100644
 --- a/src/renderer/src/extensions/health_check/hooks/useModRequirementActions.ts
 +++ b/src/renderer/src/extensions/health_check/hooks/useModRequirementActions.ts
 @@ -3,7 +3,6 @@ import { useSelector } from "react-redux";
@@ -2378,9 +2376,9 @@ index 31db6e26d2b3eceb89f21be8b22b56e2ed5fab49..8b577c393b943d9d9e5f51cd6b46c3c7
  import { openFilePage as openNexusFilePage } from "@/extensions/health_check/utils/fileRequirements/fileRequirementActions";
  import { onDownloadRequirement } from "@/extensions/health_check/utils/modRequirements/onDownloadRequirement";
 -import { shouldShowPremiumAd } from "@/extensions/nexus_integration/selectors";
+ import { withVortexSource } from "@/extensions/nexus_integration/util/nexus_urls/nexusUrls";
  import { makeModAndFileUIDs } from "@/extensions/nexus_integration/util/UIDs";
  import type { IExtensionApi } from "@/types/IExtensionContext";
- import opn from "@/util/opn";
 @@ -15,7 +14,7 @@ import type { IssueAnalyticsIdentity } from "../utils/shared/tracking";
  
  /**
@@ -2419,8 +2417,42 @@ index 31db6e26d2b3eceb89f21be8b22b56e2ed5fab49..8b577c393b943d9d9e5f51cd6b46c3c7
      if (await onDownloadRequirement(api, mod, undefined, identity)) {
        onInstalled?.();
      }
+diff --git a/src/renderer/src/extensions/health_check/utils/fileRequirements/fileRequirementActions.ts b/src/renderer/src/extensions/health_check/utils/fileRequirements/fileRequirementActions.ts
+index bacfed89bfcc3844359a31896d254887869fe4c9..11c5f414bc8d12b8847bba78bfb68ce3202947ae 100644
+--- a/src/renderer/src/extensions/health_check/utils/fileRequirements/fileRequirementActions.ts
++++ b/src/renderer/src/extensions/health_check/utils/fileRequirements/fileRequirementActions.ts
+@@ -2,7 +2,6 @@ import { type NexusGameDomain, NexusGameId, VortexGameId } from "@vortex/shared"
+ 
+ import { knownGames } from "@/extensions/gamemode_management/selectors";
+ import renderModName from "@/extensions/mod_management/util/modName";
+-import { shouldShowPremiumAd } from "@/extensions/nexus_integration/selectors";
+ import { numericGameIdToDomainName } from "@/extensions/nexus_integration/util";
+ import { convertGameIdReverse } from "@/extensions/nexus_integration/util/convertGameId";
+ import { downloadAndInstallNexusFile } from "@/extensions/nexus_integration/util/download_and_install/downloadAndInstall";
+@@ -45,8 +44,7 @@ function nexusMod(ref: INexusFileRef): { domain: NexusGameDomain; modId: number
+ /**
+  * Download and install a missing / wrong-version file, then make it the active version,
+  * disabling `enabledFile` when the download replaces a wrong version of the same chain.
+- * Free users can't 1-click install, so open the file page instead (website download). The
+- * UI raises the premium upsell before getting here; this is the fallback if it doesn't.
++ * Vortex Unlocked: use the normal in-app download path for every account.
+  */
+ export async function downloadFileRequirement(
+   api: IExtensionApi,
+@@ -54,11 +52,6 @@ export async function downloadFileRequirement(
+   identity?: IssueAnalyticsIdentity,
+   enabledFile?: IInstalledFile,
+ ): Promise<boolean> {
+-  if (shouldShowPremiumAd(api.getState())) {
+-    openFilePage(api, candidate);
+-    return false;
+-  }
+-
+   const mod = decodeUID(candidate.modUID);
+   const file = decodeUID(candidate.fileUID);
+ 
 diff --git a/src/renderer/src/extensions/health_check/views/HealthCheckPage.tsx b/src/renderer/src/extensions/health_check/views/HealthCheckPage.tsx
-index bce0ff7f073b24fd9b638e611cc477241f4a1b54..a6184eb72a0d1075a6f24031d1f2f75fc998d3fd 100644
+index 6ef48fbcab6296a0666c16c473fd03116757ad56..1979fd4d6d8a9d21e7c7251199f1caf294d152ca 100644
 --- a/src/renderer/src/extensions/health_check/views/HealthCheckPage.tsx
 +++ b/src/renderer/src/extensions/health_check/views/HealthCheckPage.tsx
 @@ -5,7 +5,6 @@ import { useDispatch, useSelector } from "react-redux";
@@ -2518,10 +2550,10 @@ index bce0ff7f073b24fd9b638e611cc477241f4a1b54..a6184eb72a0d1075a6f24031d1f2f75f
              isOpen={notesInstallType !== undefined}
              // Falls back while closing, so the list doesn't empty mid-transition.
 diff --git a/src/renderer/src/extensions/mod_management/hooks/useModToolbarActions.hook.tsx b/src/renderer/src/extensions/mod_management/hooks/useModToolbarActions.hook.tsx
-index f9e272449ba58aeb66228d0977ce84a2267f1794..411c4f6fd5329a05c7aa3030958ae02729d57aa8 100644
+index a4b1d2146dc98c48ebcbdcbb542a6ef4d00239bb..e2dd080acfd23aa51156657f269298a954a1d41e 100644
 --- a/src/renderer/src/extensions/mod_management/hooks/useModToolbarActions.hook.tsx
 +++ b/src/renderer/src/extensions/mod_management/hooks/useModToolbarActions.hook.tsx
-@@ -428,9 +428,6 @@ const useCheckVersionsAction = (t: TFunction): IPositionedAction => {
+@@ -429,9 +429,6 @@ const useCheckVersionsAction = (t: TFunction): IPositionedAction => {
    const updateRunning = useSelector((state: IState) =>
      getSafe<boolean>(state, ["session", "mods", "updatingMods", gameMode], false),
    );
@@ -2531,7 +2563,7 @@ index f9e272449ba58aeb66228d0977ce84a2267f1794..411c4f6fd5329a05c7aa3030958ae027
  
    /**
     * The mods as they are *now*, not as they were when this action was built. The
-@@ -514,7 +511,8 @@ const useCheckVersionsAction = (t: TFunction): IPositionedAction => {
+@@ -515,7 +512,8 @@ const useCheckVersionsAction = (t: TFunction): IPositionedAction => {
                ? "All mods up to date"
                : `${outdated.length} mod update${outdated.length === 1 ? "" : "s"} available`,
            actions:
@@ -2541,7 +2573,7 @@ index f9e272449ba58aeb66228d0977ce84a2267f1794..411c4f6fd5329a05c7aa3030958ae027
                ? [
                    {
                      title: "Update All",
-@@ -528,7 +526,7 @@ const useCheckVersionsAction = (t: TFunction): IPositionedAction => {
+@@ -529,7 +527,7 @@ const useCheckVersionsAction = (t: TFunction): IPositionedAction => {
            displayMS: outdated.length === 0 ? 5000 : undefined,
          });
        });
@@ -2551,18 +2583,18 @@ index f9e272449ba58aeb66228d0977ce84a2267f1794..411c4f6fd5329a05c7aa3030958ae027
    return useMemo(
      () => ({
 diff --git a/src/renderer/src/extensions/mod_management/views/CheckModVersionsButton.tsx b/src/renderer/src/extensions/mod_management/views/CheckModVersionsButton.tsx
-index 4c672755655b3c78a06ee03958f601090743a7ed..c21b62c6ff9e2623f0d9cf6836a152123377aded 100644
+index 0ab169f2316ed64cc83591e507d61698f20f2eef..4f062bfb67b1e923a9e136079f85b2e48094b7d9 100644
 --- a/src/renderer/src/extensions/mod_management/views/CheckModVersionsButton.tsx
 +++ b/src/renderer/src/extensions/mod_management/views/CheckModVersionsButton.tsx
-@@ -23,7 +23,6 @@ interface IConnectedProps {
+@@ -24,7 +24,6 @@ interface IConnectedProps {
    mods: { [modId: string]: IModWithState };
-   gameMode: string;
+   gameMode: VortexGameId;
    updateRunning: boolean;
 -  isPremium: boolean;
  }
  
  type IProps = IBaseProps & IConnectedProps;
-@@ -66,7 +65,8 @@ class CheckVersionsButton extends ComponentEx<IProps, {}> {
+@@ -67,7 +66,8 @@ class CheckVersionsButton extends ComponentEx<IProps, {}> {
        type: "success",
        message: message,
        actions:
@@ -2572,7 +2604,7 @@ index 4c672755655b3c78a06ee03958f601090743a7ed..c21b62c6ff9e2623f0d9cf6836a15212
            ? [
                {
                  title: "Update All",
-@@ -175,7 +175,6 @@ function mapStateToProps(state: any): IConnectedProps {
+@@ -176,7 +176,6 @@ function mapStateToProps(state: any): IConnectedProps {
      mods: modsWithState,
      gameMode,
      updateRunning: getSafe(state, ["session", "mods", "updatingMods", gameMode], false),
@@ -2581,11 +2613,11 @@ index 4c672755655b3c78a06ee03958f601090743a7ed..c21b62c6ff9e2623f0d9cf6836a15212
  }
  
 diff --git a/src/renderer/src/extensions/nexus_integration/eventHandlers.ts b/src/renderer/src/extensions/nexus_integration/eventHandlers.ts
-index 5a2991bda20b2a5102a4ceb45fb09f9db9dd7992..1fae3754131ce85760b16d1f89df249a350fabf9 100644
+index 60ce079d22b31e8b59f8c56e62225a6442cdc69d..b6e6afd6b453754bdbf99c07904a7e8deee16bd4 100644
 --- a/src/renderer/src/extensions/nexus_integration/eventHandlers.ts
 +++ b/src/renderer/src/extensions/nexus_integration/eventHandlers.ts
-@@ -54,10 +54,10 @@ import { setUpdatingMods } from "../mod_management/actions/session";
- import type { IModListItem } from "../news_dashlet/types";
+@@ -62,10 +62,10 @@ import { batchDispatch, truthy } from "@/util/util";
+ 
  import { setUserInfo } from "./actions/persistent";
  import { NEXUS_GAMES_URL } from "./constants";
 -import { ensureFreshMembership, refreshMembership } from "./membership";
@@ -2597,7 +2629,7 @@ index 5a2991bda20b2a5102a4ceb45fb09f9db9dd7992..1fae3754131ce85760b16d1f89df249a
  import type { IValidateKeyDataV2 } from "./types/IValidateKeyData";
  import {
    checkModVersionsImpl,
-@@ -365,18 +365,9 @@ function downloadFile(
+@@ -373,18 +373,9 @@ function downloadFile(
  ): Bluebird<string> {
    const state: IState = api.getState();
    const gameId = game?.id ?? SITE_ID;
@@ -2620,11 +2652,11 @@ index 5a2991bda20b2a5102a4ceb45fb09f9db9dd7992..1fae3754131ce85760b16d1f89df249a
    const url = nxmModUrl(game, gameId, modId, fileId);
    log("debug", "downloading from generated nxm link", { url, fileName });
 diff --git a/src/renderer/src/extensions/nexus_integration/index.tsx b/src/renderer/src/extensions/nexus_integration/index.tsx
-index f4bc63af2a961b401d1cba1bb4cae63012d3681b..d06c4c382a3f71d8439ae50e3c3bbf7749746136 100644
+index 08a10de2041c1415a46ca62e6d036454a4caff84..d62afc118d01ac4bfd42b6ab83fe321e953a8ae7 100644
 --- a/src/renderer/src/extensions/nexus_integration/index.tsx
 +++ b/src/renderer/src/extensions/nexus_integration/index.tsx
-@@ -17,29 +17,17 @@ import { TimeoutError } from "@nexusmods/nexus-api";
- import { GameDomain, getErrorMessageOrDefault, unknownToError } from "@vortex/shared";
+@@ -17,14 +17,6 @@ import { TimeoutError } from "@nexusmods/nexus-api";
+ import { NexusGameDomain, getErrorMessageOrDefault, unknownToError } from "@vortex/shared";
  import PromiseBB from "bluebird";
  import * as fuzz from "fuzzball";
 -import type { TFunction } from "i18next";
@@ -2638,40 +2670,7 @@ index f4bc63af2a961b401d1cba1bb4cae63012d3681b..d06c4c382a3f71d8439ae50e3c3bbf77
  import type { Action } from "redux";
  import {} from "uuid";
  
- import { setDownloadModInfo, setForcedLogout, setModAttribute } from "../../actions";
- import type { IDialogResult } from "../../actions/notifications";
- import { showDialog } from "../../actions/notifications";
--import FlexLayout from "../../controls/FlexLayout";
--import Image from "../../controls/Image";
- import LazyComponent from "../../controls/LazyComponent";
- import { log } from "../../logging";
--import type { IComponentContext } from "../../types/IComponentContext";
- import type { IExtensionApi, IExtensionContext } from "../../types/IExtensionContext";
- import type { IModLookupResult } from "../../types/IModLookupResult";
- import type { IState } from "../../types/IState";
--import { Pictogram } from "../../ui/components/pictogram/Pictogram";
- import { getApplication } from "../../util/application";
- import { ProcessCanceled } from "../../util/CustomErrors";
- import Debouncer from "../../util/Debouncer";
-@@ -49,16 +37,7 @@ import type { LogLevel } from "../../util/log";
- import { showError } from "../../util/message";
- import { activeGameId, downloadPathForGame, gameById } from "../../util/selectors";
- import { currentGame, getSafe } from "../../util/storeHelper";
--import {
--  batchDispatch,
--  decodeHTML,
--  nexusModsURL,
--  Section,
--  truthy,
--  Content,
--  Campaign,
--} from "../../util/util";
--import { MainContext } from "../../views/MainWindow";
-+import { batchDispatch, decodeHTML, truthy } from "../../util/util";
- import type { ICategoryDictionary } from "../category_management/types/ICategoryDictionary";
- import type { IDownload } from "../download_management/types/IDownload";
- import { SITE_ID } from "../gamemode_management/constants";
-@@ -78,7 +57,6 @@ import {
+@@ -81,7 +73,6 @@ import {
    NEXUS_API_SUBDOMAIN,
    NEXUS_BASE_URL,
    NEXUS_DOMAIN,
@@ -2679,7 +2678,7 @@ index f4bc63af2a961b401d1cba1bb4cae63012d3681b..d06c4c382a3f71d8439ae50e3c3bbf77
    REVALIDATION_FREQUENCY,
  } from "./constants";
  import * as eh from "./eventHandlers";
-@@ -120,7 +98,6 @@ import retrieveCategoryList from "./util/retrieveCategories";
+@@ -123,7 +114,6 @@ import retrieveCategoryList from "./util/retrieve_categories/retrieveCategories"
  import Tracking from "./util/tracking";
  import { makeFileUID } from "./util/UIDs";
  import FreeUserDLDialog from "./views/FreeUserDLDialog";
@@ -2687,7 +2686,7 @@ index f4bc63af2a961b401d1cba1bb4cae63012d3681b..d06c4c382a3f71d8439ae50e3c3bbf77
  import LoginDialog from "./views/LoginDialog";
  import LoginIcon from "./views/LoginIcon";
  import {} from "./views/Settings";
-@@ -1177,63 +1154,6 @@ function once(api: IExtensionApi, callbacks: Array<(nexus: NexusT) => void>) {
+@@ -1186,63 +1176,6 @@ function once(api: IExtensionApi, callbacks: Array<(nexus: NexusT) => void>) {
    callbacks.forEach((cb) => cb(nexus));
  }
  
@@ -2751,7 +2750,7 @@ index f4bc63af2a961b401d1cba1bb4cae63012d3681b..d06c4c382a3f71d8439ae50e3c3bbf77
  function idValid(
    thingId: string,
    mods: { [modId: string]: IMod },
-@@ -1529,49 +1449,8 @@ function init(context: IExtensionContext): boolean {
+@@ -1537,49 +1470,8 @@ function init(context: IExtensionContext): boolean {
      ...nxmProtocol.dialogHandlers,
    }));
  
@@ -2803,7 +2802,7 @@ index f4bc63af2a961b401d1cba1bb4cae63012d3681b..d06c4c382a3f71d8439ae50e3c3bbf77
  
    context.registerModSource(
      "nexus",
-@@ -1609,27 +1488,8 @@ function init(context: IExtensionContext): boolean {
+@@ -1617,27 +1509,8 @@ function init(context: IExtensionContext): boolean {
      genCollectionIdAttribute(context.api, () => nexus),
    );
  
@@ -2834,15 +2833,18 @@ index f4bc63af2a961b401d1cba1bb4cae63012d3681b..d06c4c382a3f71d8439ae50e3c3bbf77
    context.registerAttributeExtractor(50, (input: any, modPath: string) => {
      return processAttributes(context.api.store.getState(), input, modPath === undefined);
 diff --git a/src/renderer/src/extensions/nexus_integration/nxmProtocol.ts b/src/renderer/src/extensions/nexus_integration/nxmProtocol.ts
-index 979d3b1f133372f96898f01345ee49d500deadf3..a9df3f29fc6198010078e2ba399c822b4e92d703 100644
+index f79a42066af33dca21c1a56a0bf70613e19bc72f..3ea064b7d16bc635dc5cc30d86cc02285f2a832d 100644
 --- a/src/renderer/src/extensions/nexus_integration/nxmProtocol.ts
 +++ b/src/renderer/src/extensions/nexus_integration/nxmProtocol.ts
-@@ -18,11 +18,12 @@ import {
+@@ -18,6 +18,7 @@ import {
    UserCanceled,
  } from "../../util/CustomErrors";
  import { createKeyedCache } from "../../util/keyedCache";
 +import { getPreloadApi } from "../../util/preloadAccess";
  import { batchDispatch } from "../../util/util";
+ import {
+   SOURCE_PARAM,
+@@ -26,7 +27,7 @@ import {
  import type { IResolvedURL } from "../download_management/types/ProtocolHandlers";
  import { SITE_ID } from "../gamemode_management/constants";
  import { addFreeUserDLItem, removeFreeUserDLItem } from "./actions/session";
@@ -2851,7 +2853,7 @@ index 979d3b1f133372f96898f01345ee49d500deadf3..a9df3f29fc6198010078e2ba399c822b
  import NXMUrl from "./NXMUrl";
  import { isRateLimited, notifyRateLimited } from "./rateLimit";
  import { isPremium, userInfo } from "./selectors";
-@@ -94,6 +95,8 @@ export class NxmProtocol {
+@@ -98,6 +99,8 @@ export class NxmProtocol {
  
    // every parked download, each carrying whether its user has gone to fetch a link for it
    readonly #freeQueue: IQueuedDownload[] = [];
@@ -2860,7 +2862,7 @@ index 979d3b1f133372f96898f01345ee49d500deadf3..a9df3f29fc6198010078e2ba399c822b
    readonly #urlCache = createKeyedCache<{ urls: string[]; meta: unknown }>(
      DOWNLOAD_URL_CACHE_DURATION,
    );
-@@ -113,30 +116,14 @@ export class NxmProtocol {
+@@ -117,30 +120,14 @@ export class NxmProtocol {
     * Reading the api is refused during `init` - the extension api is a proxy that throws
     * "extension uses api in init function" - so anything that touches the store waits until here.
     * The constructor only records its arguments for the same reason.
@@ -2895,7 +2897,7 @@ index 979d3b1f133372f96898f01345ee49d500deadf3..a9df3f29fc6198010078e2ba399c822b
    get #nexus(): NexusT {
      return this.#getNexus();
    }
-@@ -316,7 +303,11 @@ export class NxmProtocol {
+@@ -320,7 +307,11 @@ export class NxmProtocol {
      },
    };
  
@@ -2908,7 +2910,7 @@ index 979d3b1f133372f96898f01345ee49d500deadf3..a9df3f29fc6198010078e2ba399c822b
    #canDownloadInApp(url: NXMUrl): boolean {
      if (!needsAuthorisedLink(url)) {
        return true;
-@@ -334,28 +325,15 @@ export class NxmProtocol {
+@@ -338,28 +329,15 @@ export class NxmProtocol {
    }
  
    /**
@@ -2943,7 +2945,7 @@ index 979d3b1f133372f96898f01345ee49d500deadf3..a9df3f29fc6198010078e2ba399c822b
    }
  
    #queuedFor(inputUrl: string): IQueuedDownload | undefined {
-@@ -390,6 +368,10 @@ export class NxmProtocol {
+@@ -394,6 +372,10 @@ export class NxmProtocol {
    /**
     * Park the download until the user brings back an authorised link from the website (or cancels
     * or skips it). FreeUserDLDialog renders off the redux queue this dispatches into.
@@ -2952,9 +2954,9 @@ index 979d3b1f133372f96898f01345ee49d500deadf3..a9df3f29fc6198010078e2ba399c822b
 +   * link is generated automatically and delivered through the same path a
 +   * browser handoff uses, so the dialog only stays up as a fallback.
     */
-   #websiteDownload(input: string, url: NXMUrl, pageId: GameDomain): Promise<IResolvedURL> {
+   #websiteDownload(input: string, url: NXMUrl, pageId: NexusGameDomain): Promise<IResolvedURL> {
      // a promise settles once and #dequeue tolerates a repeat, so cancelling after a skip is safe
-@@ -410,9 +392,96 @@ export class NxmProtocol {
+@@ -414,9 +396,96 @@ export class NxmProtocol {
          awaitingLink: false,
        });
        this.#api.store.dispatch(addFreeUserDLItem(input));
@@ -3052,7 +3054,7 @@ index 979d3b1f133372f96898f01345ee49d500deadf3..a9df3f29fc6198010078e2ba399c822b
     * The file's full update chain. Skipping has to name every file id the chain covers, because a
     * dependency may reference an older or newer file than the one being skipped and the nxm url
 diff --git a/src/renderer/src/extensions/nexus_integration/selectors.ts b/src/renderer/src/extensions/nexus_integration/selectors.ts
-index 258e858676a20fd7bd32e7cb11842c4da89cd906..34b3cffaed12e43f9840e7b4509ba993e09ba0c5 100644
+index ad97a0f877be4492b414801d201d1cf286ea2814..84cff6692cce7756aeeeefff86afebb607cc9417 100644
 --- a/src/renderer/src/extensions/nexus_integration/selectors.ts
 +++ b/src/renderer/src/extensions/nexus_integration/selectors.ts
 @@ -22,28 +22,22 @@ export const userInfo = (state: IState) => {
@@ -3097,10 +3099,10 @@ index 258e858676a20fd7bd32e7cb11842c4da89cd906..34b3cffaed12e43f9840e7b4509ba993
  
  export const isLoggedIn = (state: IState) => {
 diff --git a/src/renderer/src/extensions/nexus_integration/util.ts b/src/renderer/src/extensions/nexus_integration/util.ts
-index a0978b1d4ea2eb77a18504eccd5fe2a1e3b3d2d9..f4826be75d60247d5138af615e18cbbe85f99667 100644
+index 7f381c6b1dc49649862d5525db771f0d4774fa02..36942010f79fa169e741c9682c837254066a635a 100644
 --- a/src/renderer/src/extensions/nexus_integration/util.ts
 +++ b/src/renderer/src/extensions/nexus_integration/util.ts
-@@ -1799,10 +1799,13 @@ export const MEMBERSHIP_ROLE = {
+@@ -1817,10 +1817,13 @@ export const MEMBERSHIP_ROLE = {
   * Derive the membership-related fields of userInfo from a user payload (API
   * response or decoded JWT). Single source of truth for the role checks, used by
   * both transformUserInfoFromApi and updateUserInfoFromRefreshedToken.
@@ -3115,6 +3117,19 @@ index a0978b1d4ea2eb77a18504eccd5fe2a1e3b3d2d9..f4826be75d60247d5138af615e18cbbe
      isSupporter: user.membership_roles.includes(MEMBERSHIP_ROLE.supporter),
      isLifetime: user.membership_roles.includes(MEMBERSHIP_ROLE.lifetime),
    };
+diff --git a/src/renderer/src/extensions/nexus_integration/util/nexus_urls/nexusUrls.ts b/src/renderer/src/extensions/nexus_integration/util/nexus_urls/nexusUrls.ts
+index 0312bf0c9201fd91590347ff25806728ca8f48c8..e3dd5ba4cc19c72288eb072c01939c04422b2668 100644
+--- a/src/renderer/src/extensions/nexus_integration/util/nexus_urls/nexusUrls.ts
++++ b/src/renderer/src/extensions/nexus_integration/util/nexus_urls/nexusUrls.ts
+@@ -29,7 +29,7 @@ export const nexusFilePageUrl = (
+   domain: NexusGameDomain,
+   modId: number | string,
+   fileId: number | string,
+-) => `${nexusModPageUrl(domain, modId)}?tab=files&file_id=${fileId}&nmm=1`;
++) => `${nexusModPageUrl(domain, modId)}?tab=files&file_id=${fileId}&nmm=1&autoclose=1`;
+ 
+ /** A mod's Files tab, where a free user picks a file to download. */
+ export const nexusModFilesUrl = (domain: NexusGameDomain, modId: number | string) =>
 diff --git a/src/renderer/src/extensions/nexus_integration/util/transformUserInfo.ts b/src/renderer/src/extensions/nexus_integration/util/transformUserInfo.ts
 index bf5318474c4397b9073532c51199b64212e41d9f..63bdd1f6cacbe6db6c6259cb0df5b44b153fa304 100644
 --- a/src/renderer/src/extensions/nexus_integration/util/transformUserInfo.ts
@@ -3134,7 +3149,7 @@ index bf5318474c4397b9073532c51199b64212e41d9f..63bdd1f6cacbe6db6c6259cb0df5b44b
      name: input.name,
      profileUrl: input.profile_url,
 diff --git a/src/renderer/src/extensions/nexus_integration/views/FreeUserDLDialog.tsx b/src/renderer/src/extensions/nexus_integration/views/FreeUserDLDialog.tsx
-index 8ca40bf34afa9e037c376c184399b9ac656bce2c..6cc31414eaa6c5ed877646acc5a5114a999ca9cf 100644
+index 2b2f0ddaa18aef04d9dd0b8d2e7046936eff7a3d..836982c4a490bb822b8839924a3cb50746b4ed44 100644
 --- a/src/renderer/src/extensions/nexus_integration/views/FreeUserDLDialog.tsx
 +++ b/src/renderer/src/extensions/nexus_integration/views/FreeUserDLDialog.tsx
 @@ -12,12 +12,10 @@ import type { IComponentContext } from "../../../types/IComponentContext";
@@ -3232,7 +3247,7 @@ index 8ca40bf34afa9e037c376c184399b9ac656bce2c..6cc31414eaa6c5ed877646acc5a5114a
  
    const cancel = useCallback(() => {
      onCancel(urls[0]);
-@@ -192,28 +195,15 @@ function FreeUserDLDialog(props: IFreeUserDLDialogProps) {
+@@ -194,28 +197,15 @@ function FreeUserDLDialog(props: IFreeUserDLDialogProps) {
      );
    }, [fileInfo]);
  
@@ -3262,7 +3277,7 @@ index 8ca40bf34afa9e037c376c184399b9ac656bce2c..6cc31414eaa6c5ed877646acc5a5114a
            openModPage={openModPage}
            positionText={positionText}
            t={t}
-@@ -222,6 +212,23 @@ function FreeUserDLDialog(props: IFreeUserDLDialogProps) {
+@@ -224,6 +214,23 @@ function FreeUserDLDialog(props: IFreeUserDLDialogProps) {
        </Modal.Body>
  
        <Modal.Footer>
@@ -3287,10 +3302,10 @@ index 8ca40bf34afa9e037c376c184399b9ac656bce2c..6cc31414eaa6c5ed877646acc5a5114a
            {t("Cancel install")}
          </Button>
 diff --git a/src/renderer/src/extensions/nexus_integration/views/LoginIcon.tsx b/src/renderer/src/extensions/nexus_integration/views/LoginIcon.tsx
-index 0d77c88d314070bc9efe7797a3280338a8bd9fda..d9b0012fe5fb424bfea61543494e5e4c29d6c7f7 100644
+index 4dc56182c413ea6f178e6477821eccef8cd9e2fe..45e020f7c7de4c6ab099a7b6ccf28ea058f34ac5 100644
 --- a/src/renderer/src/extensions/nexus_integration/views/LoginIcon.tsx
 +++ b/src/renderer/src/extensions/nexus_integration/views/LoginIcon.tsx
-@@ -22,7 +22,7 @@ import { setUserInfo } from "../actions/persistent";
+@@ -21,7 +21,7 @@ import { setUserInfo } from "../actions/persistent";
  import { setOauthPending } from "../actions/session";
  import { FALLBACK_AVATAR, NEXUS_BASE_URL, OAUTH_URL } from "../constants";
  import { isLoggedIn } from "../selectors";
@@ -3299,7 +3314,7 @@ index 0d77c88d314070bc9efe7797a3280338a8bd9fda..d9b0012fe5fb424bfea61543494e5e4c
  
  export interface IBaseProps extends WithTranslation {
    nexus: NexusT;
-@@ -58,7 +58,6 @@ class LoginIcon extends ComponentEx<IProps, {}> {
+@@ -57,7 +57,6 @@ class LoginIcon extends ComponentEx<IProps, {}> {
      }
      return (
        <span id="login-control">
@@ -3307,7 +3322,7 @@ index 0d77c88d314070bc9efe7797a3280338a8bd9fda..d9b0012fe5fb424bfea61543494e5e4c
          {this.renderLoginName()}
          {this.renderAvatar()}
        </span>
-@@ -72,33 +71,8 @@ class LoginIcon extends ComponentEx<IProps, {}> {
+@@ -71,33 +70,8 @@ class LoginIcon extends ComponentEx<IProps, {}> {
      onClearUserInfo();
    };
  
@@ -3429,7 +3444,7 @@ index 0492857bd2eab675ec2955d9b61a8c2f928fd25d..98a86980b416146f99ac7452b3f7a9d6
                </FlexLayout>
              </FlexLayout.Flex>
 diff --git a/src/renderer/src/extensions/settings_interface/SettingsInterface.tsx b/src/renderer/src/extensions/settings_interface/SettingsInterface.tsx
-index 3160623d2ab051755913eef76981284f608314f7..a0cff6b47bd357b33bab535d13809b1eded9ad30 100644
+index 2b3e51a1b1858e14f36d8364bd13e82b1008c621..5038ad76d8f3c7b554224ac8ab0734268aa3680b 100644
 --- a/src/renderer/src/extensions/settings_interface/SettingsInterface.tsx
 +++ b/src/renderer/src/extensions/settings_interface/SettingsInterface.tsx
 @@ -1,7 +1,7 @@
@@ -3441,8 +3456,8 @@ index 3160623d2ab051755913eef76981284f608314f7..a0cff6b47bd357b33bab535d13809b1e
  import type { IParameters } from "@vortex/shared/cli";
  import React, { useCallback, useEffect, useReducer, useRef, useState } from "react";
  import { ControlLabel, FormGroup } from "react-bootstrap";
-@@ -37,11 +37,14 @@ import {
-   setAlwaysCompactHeaders,
+@@ -38,11 +38,14 @@ import {
+   setShowGameArt,
    setDesktopNotifications,
    setForegroundDL,
 +  setHideDashboard,
@@ -3455,10 +3470,10 @@ index 3160623d2ab051755913eef76981284f608314f7..a0cff6b47bd357b33bab535d13809b1e
 +  setWebsiteLinkGenAlways,
  } from "./actions/interface";
  import { buildLanguageOptions, type ILanguage, type ILanguageOption } from "./languageOptions";
- import getText from "./texts";
-@@ -85,6 +88,17 @@ export function SettingsInterfaceForm(props: IFormProps) {
-     (state: IState) => state.settings.interface.alwaysCompactHeaders === true,
+ import { showsGameArt } from "./selectors";
+@@ -88,6 +91,17 @@ export function SettingsInterfaceForm(props: IFormProps) {
    );
+   const showGameArt = useSelector(showsGameArt);
    const foregroundDL = useSelector((state: IState) => state.settings.interface.foregroundDL);
 +  // Vortex Unlocked settings are intentionally kept in the existing interface
 +  // settings reducer so they persist with the rest of the UI preferences.
@@ -3474,7 +3489,7 @@ index 3160623d2ab051755913eef76981284f608314f7..a0cff6b47bd357b33bab535d13809b1e
    const autoDeployment = useSelector((state: IState) => state.settings.automation.deploy);
    const autoInstall = useSelector((state: IState) => state.settings.automation.install);
    const autoEnable = useSelector((state: IState) => state.settings.automation.enable);
-@@ -203,6 +217,32 @@ export function SettingsInterfaceForm(props: IFormProps) {
+@@ -206,6 +220,32 @@ export function SettingsInterfaceForm(props: IFormProps) {
      });
    };
  
@@ -3507,7 +3522,7 @@ index 3160623d2ab051755913eef76981284f608314f7..a0cff6b47bd357b33bab535d13809b1e
    const needRestartNotification = needRestart ? (
      <div className="flex items-center gap-x-4 rounded-lg border border-info-weak bg-info-950 p-3">
        <Typography brand="neutral-translucent" className="grow">
-@@ -308,6 +348,64 @@ export function SettingsInterfaceForm(props: IFormProps) {
+@@ -321,6 +361,64 @@ export function SettingsInterfaceForm(props: IFormProps) {
              {t("Bring Vortex to foreground when starting downloads in browser")}
            </Toggle>
          </div>
@@ -3572,7 +3587,7 @@ index 3160623d2ab051755913eef76981284f608314f7..a0cff6b47bd357b33bab535d13809b1e
        </FormGroup>
  
        <FormGroup className="mt-4" controlId="accessibility">
-@@ -442,6 +540,75 @@ export function SettingsInterfaceForm(props: IFormProps) {
+@@ -455,6 +553,75 @@ export function SettingsInterfaceForm(props: IFormProps) {
    );
  }
  
@@ -3649,13 +3664,13 @@ index 3160623d2ab051755913eef76981284f608314f7..a0cff6b47bd357b33bab535d13809b1e
  async function listSubdirectories(basePath: string): Promise<string[]> {
    try {
 diff --git a/src/renderer/src/extensions/settings_interface/actions/interface.ts b/src/renderer/src/extensions/settings_interface/actions/interface.ts
-index cace1c18cbb5e0f0138711988d7da236d5d26e83..487ded84ff1be7a623fa3afc44be4c7b93dc8932 100644
+index 532d7163487d02dead3c246afc56962f576ef7c9..f0fa7ee75b73be2c716ae9588f5a101d081606d1 100644
 --- a/src/renderer/src/extensions/settings_interface/actions/interface.ts
 +++ b/src/renderer/src/extensions/settings_interface/actions/interface.ts
-@@ -53,3 +53,27 @@ export const setAlwaysCompactHeaders = safeCreateAction(
-  * then the setting is absent and the operating system's preference is followed.
+@@ -80,3 +80,27 @@ export interface ILastPage {
+  * remember the page chosen on Home, or in a game: one page for every game
   */
- export const setReduceMotion = safeCreateAction("SET_REDUCE_MOTION", (enabled: boolean) => enabled);
+ export const setLastPage = reduxAct.createAction("SET_LAST_PAGE", (page: ILastPage) => page);
 +
 +/**
 + * Vortex Unlocked: hide or show the Dashboard tab in the main navigation.
@@ -3680,33 +3695,58 @@ index cace1c18cbb5e0f0138711988d7da236d5d26e83..487ded84ff1be7a623fa3afc44be4c7b
 +  "SET_WEBSITE_LINK_GEN_ALWAYS",
 +  (enabled: boolean) => enabled,
 +);
+diff --git a/src/renderer/src/extensions/settings_interface/reducers/interface.test.ts b/src/renderer/src/extensions/settings_interface/reducers/interface.test.ts
+index 10c4cb817bee3ee97f91739494fc8b65dfacfc28..226db7c1c5da007371e702265015187cb4d60c8c 100644
+--- a/src/renderer/src/extensions/settings_interface/reducers/interface.test.ts
++++ b/src/renderer/src/extensions/settings_interface/reducers/interface.test.ts
+@@ -20,6 +20,9 @@ const defaults: ISettingsInterface = {
+   foregroundDL: true,
+   dashletSettings: {},
+   usage: {},
++  hideDashboard: false,
++  websiteLinkGen: false,
++  websiteLinkGenAlways: false,
+ };
+ 
+ describe("setLanguage", () => {
 diff --git a/src/renderer/src/extensions/settings_interface/reducers/interface.ts b/src/renderer/src/extensions/settings_interface/reducers/interface.ts
-index e283185cca21b70d0862063ba9b7da6596efa45a..19718ac41519315c2ed21d8c13acda214cbf8421 100644
+index 088276e436a159d71f1b69c8a978c36ee736863b..1ad723a5de94d976e965348defbf53f82fb452e8 100644
 --- a/src/renderer/src/extensions/settings_interface/reducers/interface.ts
 +++ b/src/renderer/src/extensions/settings_interface/reducers/interface.ts
-@@ -30,6 +30,12 @@ const settingsReducer: IReducerSpec = {
-     // Deliberately absent from the defaults below: unset means "follow the OS".
-     [actions.setReduceMotion as any]: (state, payload) =>
-       update(state, { reduceMotion: { $set: payload } }),
-+    [actions.setHideDashboard as any]: (state, payload) =>
-+      update(state, { hideDashboard: { $set: payload } }),
-+    [actions.setWebsiteLinkGen as any]: (state, payload) =>
-+      update(state, { websiteLinkGen: { $set: payload } }),
-+    [actions.setWebsiteLinkGenAlways as any]: (state, payload) =>
-+      update(state, { websiteLinkGenAlways: { $set: payload } }),
-   },
-   defaults: {
-     language: "en",
-@@ -40,6 +46,9 @@ const settingsReducer: IReducerSpec = {
-     relativeTimes: true,
+@@ -32,6 +32,9 @@ const settingsReducer = actionsToPartialReducerSpec<ISettingsInterface, typeof a
      foregroundDL: true,
      alwaysCompactHeaders: false,
+     showGameArt: true,
 +    hideDashboard: false,
 +    websiteLinkGen: false,
 +    websiteLinkGenAlways: false,
      usage: {},
    },
+   actions,
+@@ -65,6 +68,9 @@ const settingsReducer = actionsToPartialReducerSpec<ISettingsInterface, typeof a
+         : { ...state, lastPages: { ...lastPages, game: pageId } };
+     },
+     setSpineGameOrder: (state, payload) => setField(state, "spineGameOrder", payload),
++    setHideDashboard: (state, payload) => setField(state, "hideDashboard", payload),
++    setWebsiteLinkGen: (state, payload) => setField(state, "websiteLinkGen", payload),
++    setWebsiteLinkGenAlways: (state, payload) => setField(state, "websiteLinkGenAlways", payload),
+   },
+   {
+     spineGameOrder: {
+diff --git a/src/renderer/src/extensions/starter_dashlet/reducers.test.ts b/src/renderer/src/extensions/starter_dashlet/reducers.test.ts
+index 6d7e78427b66d24018981bf5b0499fe2815ba106..56d02463b99911457591468021f0dc5540f54a9e 100644
+--- a/src/renderer/src/extensions/starter_dashlet/reducers.test.ts
++++ b/src/renderer/src/extensions/starter_dashlet/reducers.test.ts
+@@ -18,6 +18,9 @@ const defaults: ISettingsInterface = {
+   foregroundDL: true,
+   dashletSettings: {},
+   usage: {},
++  hideDashboard: false,
++  websiteLinkGen: false,
++  websiteLinkGenAlways: false,
  };
+ 
+ describe("setPrimaryTool", () => {
 diff --git a/src/renderer/src/index.html b/src/renderer/src/index.html
 index a6ac1a2d05cda2ad38f2d9beed7d0a09fd03078a..29437e42efb1e10bef0a85a02e9ecaaf55741766 100644
 --- a/src/renderer/src/index.html
@@ -3720,6 +3760,20 @@ index a6ac1a2d05cda2ad38f2d9beed7d0a09fd03078a..29437e42efb1e10bef0a85a02e9ecaaf
          <link rel="stylesheet" href="assets/css/loadingScreen.css" />
          <link rel="stylesheet" href="assets/css/tailwind-v4.css" />
      </head>
+diff --git a/src/renderer/src/types/IState.ts b/src/renderer/src/types/IState.ts
+index 219179958d7732b3f9c8b7e01f24b20e5313a720..9a3ca22f127bae90a4853e3e8d26e82fbee8b334 100644
+--- a/src/renderer/src/types/IState.ts
++++ b/src/renderer/src/types/IState.ts
+@@ -272,6 +272,9 @@ export interface ISettingsInterface {
+     /** Each game's own page, from before `game`: read until it's set, kept for older builds. */
+     games?: Record<VortexGameId, string>;
+   };
++  hideDashboard: boolean;
++  websiteLinkGen: boolean;
++  websiteLinkGenAlways: boolean;
+ }
+ 
+ export interface ISettingsAutomation {
 diff --git a/src/renderer/src/views/components/Header/Header.tsx b/src/renderer/src/views/components/Header/Header.tsx
 index 40b612f8ab3b395e8e9c3cbabece3a58cb54fd11..3c9228e52bc6429f088b6d97a67f4e0addc0dff2 100644
 --- a/src/renderer/src/views/components/Header/Header.tsx
@@ -3741,11 +3795,25 @@ index 40b612f8ab3b395e8e9c3cbabece3a58cb54fd11..3c9228e52bc6429f088b6d97a67f4e0a
          <div className="flex items-center gap-x-5">
            <ProfileSection />
  
+diff --git a/src/renderer/src/views/components/Spine/SpineContext.integration.test.tsx b/src/renderer/src/views/components/Spine/SpineContext.integration.test.tsx
+index 2f4da94e2983ed6128c974e8155c819653bd6007..955b586f7d62dfd9624edc3f1e4faa40f373e218 100644
+--- a/src/renderer/src/views/components/Spine/SpineContext.integration.test.tsx
++++ b/src/renderer/src/views/components/Spine/SpineContext.integration.test.tsx
+@@ -56,6 +56,9 @@ const defaultInterface: ISettingsInterface = {
+   foregroundDL: true,
+   dashletSettings: {},
+   usage: {},
++  hideDashboard: false,
++  websiteLinkGen: false,
++  websiteLinkGenAlways: false,
+ };
+ 
+ /** The active game, read the way page.visible() predicates read it. */
 diff --git a/src/renderer/src/views/components/Spine/SpineContext.tsx b/src/renderer/src/views/components/Spine/SpineContext.tsx
-index c8eb525e01369e64e6fc883089e99d4c3a8ac7bb..27a36f9f1f09a713815b4e0c1c48f1f8e22ba1b0 100644
+index 50b21a33d5dc8cd4eb72ec6b6bcec9f15226f923..9ef570b802f937681568368f86abaf50c137702f 100644
 --- a/src/renderer/src/views/components/Spine/SpineContext.tsx
 +++ b/src/renderer/src/views/components/Spine/SpineContext.tsx
-@@ -63,6 +63,11 @@ export const SpineProvider: FC<React.PropsWithChildren<unknown>> = ({
+@@ -94,6 +94,11 @@ export const SpineProvider: FC<React.PropsWithChildren<unknown>> = ({
    const dispatch = useDispatch();
  
    const profilesVisible = useSelector((state: IState) => state.settings.interface.profilesVisible);
@@ -3757,7 +3825,7 @@ index c8eb525e01369e64e6fc883089e99d4c3a8ac7bb..27a36f9f1f09a713815b4e0c1c48f1f8
    const lastActiveProfile = useSelector(lastActiveProfilesSelector);
    const activeProfileId = useSelector(activeProfileIdSelector);
    const activeGameId = useSelector(activeGameIdSelector);
-@@ -109,7 +114,14 @@ export const SpineProvider: FC<React.PropsWithChildren<unknown>> = ({
+@@ -140,7 +145,14 @@ export const SpineProvider: FC<React.PropsWithChildren<unknown>> = ({
            page.id !== "Downloads" &&
            isPageVisible(page),
        ),
@@ -3813,22 +3881,21 @@ index 65357602da038df43a9fbded3cedb214cd44924e..14a55e4fa3460a73b8dffff378ba6b54
    if (visiblePages.length === 0) {
      return null;
 diff --git a/src/shared/src/types/ipc.ts b/src/shared/src/types/ipc.ts
-index b5b9ac5af7984cf265a8af2934cbe2d7b4399392..6817be515614d7a2c73c9b86f4669bff7ba0a2fe 100644
+index fb4d8a8436888c34897321f68010e5605bbe4057..53dd00e4d5e3210a9ff534eaa3f818f4a13fb4ec 100644
 --- a/src/shared/src/types/ipc.ts
 +++ b/src/shared/src/types/ipc.ts
-@@ -521,6 +521,7 @@ export interface InvokeChannels {
+@@ -535,6 +535,7 @@ export interface InvokeChannels {
      dest: string,
      collationId: number,
      downloadId?: string,
-+    priority?: number,
++    priority?: number | string,
    ) => Promise<{ downloadId: string }>;
    "download:pause": (downloadId: string) => Promise<WireDownloadCheckpoint>;
    "download:resume": (checkpoint: WireDownloadCheckpoint) => Promise<void>;
-@@ -629,6 +630,28 @@ export interface InvokeChannels {
-   "fs:stream-read": (handle: number, max: number) => Promise<StreamReadReply>;
+@@ -615,6 +616,28 @@ export interface InvokeChannels {
    "fs:stream-write": (handle: number, bytes: Uint8Array) => Promise<void>;
    "fs:stream-close": (handle: number) => Promise<void>;
-+
+ 
 +  // Vortex Unlocked: the embedded nexusmods.com website session, used to
 +  // auto-authorise download links the api would refuse for the account tier.
 +  /** Whether the website session is logged in (login cookies present). */
@@ -3850,14 +3917,15 @@ index b5b9ac5af7984cf265a8af2934cbe2d7b4399392..6817be515614d7a2c73c9b86f4669bff
 +    modId: number;
 +    fileId: number;
 +  }) => Promise<{ ok: boolean; nxmUrl?: string; reason?: string }>;
- }
- 
- /** Wire reply of {@link InvokeChannels["fs:stream-read"]}. `bytes` holds the
++
+   /**
+    * Opens a watcher session on the main process. Returns a handle the
+    * renderer long-polls with {@link InvokeChannels["fs:watch-next"]} (one call
 diff --git a/src/shared/src/types/preload.ts b/src/shared/src/types/preload.ts
-index f1175572e09cc6d2f87fc0cf792ec31168d3b37b..9eb12c5891d69187429e3112fefd4979aa383951 100644
+index 55499a47c5a9036dac18fc9b2afae7f6c2cf1461..86ba84ec94a0e49523d611a73d481c1b0b9f2fcb 100644
 --- a/src/shared/src/types/preload.ts
 +++ b/src/shared/src/types/preload.ts
-@@ -81,6 +81,9 @@ export interface Api {
+@@ -79,6 +79,9 @@ export interface Api {
    /** Session APIs */
    session: Session;
  
@@ -3867,7 +3935,7 @@ index f1175572e09cc6d2f87fc0cf792ec31168d3b37b..9eb12c5891d69187429e3112fefd4979
    /** Window APIs */
    window: WindowAPI;
  
-@@ -237,6 +240,26 @@ export interface Session {
+@@ -238,6 +241,26 @@ export interface Session {
    getCookies(filter: CookiesGetFilter): Promise<Cookie[]>;
  }
  
@@ -3894,7 +3962,7 @@ index f1175572e09cc6d2f87fc0cf792ec31168d3b37b..9eb12c5891d69187429e3112fefd4979
  export interface WindowAPI {
    /** Get the current window ID */
    getId(): Promise<number>;
-@@ -521,7 +544,12 @@ export interface DownloaderApi {
+@@ -482,7 +505,12 @@ export interface DownloaderApi {
     * Passing `downloadId` restores an existing download: the transfer starts from
     * scratch under that id, replacing any previous attempt tracked for it.
     */
@@ -3908,35 +3976,3 @@ index f1175572e09cc6d2f87fc0cf792ec31168d3b37b..9eb12c5891d69187429e3112fefd4979
  
    /** Pauses an active download and returns a checkpoint for later resumption. */
    pause(downloadId: string): Promise<WireDownloadCheckpoint>;
-diff --git a/src/renderer/src/extensions/health_check/utils/fileRequirements/fileRequirementActions.ts b/src/renderer/src/extensions/health_check/utils/fileRequirements/fileRequirementActions.ts
---- a/src/renderer/src/extensions/health_check/utils/fileRequirements/fileRequirementActions.ts
-+++ b/src/renderer/src/extensions/health_check/utils/fileRequirements/fileRequirementActions.ts
-@@ -2,7 +2,6 @@
- 
- import { knownGames } from "@/extensions/gamemode_management/selectors";
- import renderModName from "@/extensions/mod_management/util/modName";
--import { shouldShowPremiumAd } from "@/extensions/nexus_integration/selectors";
- import { numericGameIdToDomainName } from "@/extensions/nexus_integration/util";
- import { convertGameIdReverse } from "@/extensions/nexus_integration/util/convertGameId";
- import { downloadAndInstallNexusFile } from "@/extensions/nexus_integration/util/download_and_install/downloadAndInstall";
-@@ -44,18 +43,12 @@
- /**
-  * Download and install a missing / wrong-version file, then make it the active version,
-  * disabling `enabledFile` when the download replaces a wrong version of the same chain.
-- * Free users can't 1-click install, so open the file page instead (website download). The
-- * UI raises the premium upsell before getting here; this is the fallback if it doesn't.
-+ * Vortex Unlocked: use the normal in-app download path for every account.
-  */
- export async function downloadFileRequirement(
-   api: IExtensionApi,
-   candidate: IFileRequirementCandidate,
-   identity?: IssueAnalyticsIdentity,
-   enabledFile?: IInstalledFile,
- ): Promise<boolean> {
--  if (shouldShowPremiumAd(api.getState())) {
--    openFilePage(api, candidate);
--    return false;
--  }
--
-   const mod = decodeUID(candidate.modUID);
-   const file = decodeUID(candidate.fileUID);
